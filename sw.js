@@ -1,6 +1,6 @@
 /* NOAH service worker (FR-09): cache the app shell so NOAH opens offline.
    Firestore data offline support is handled by Firestore persistence. */
-const CACHE = 'noah-shell-v1';
+const CACHE = 'noah-shell-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/index.html', '/manifest.webmanifest'])).then(() => self.skipWaiting()));
 });
@@ -16,8 +16,7 @@ self.addEventListener('fetch', (e) => {
   }
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy));
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
       return res;
     }))
   );
